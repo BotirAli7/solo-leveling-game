@@ -207,6 +207,12 @@ const Game = {
         this.camera.x = Utils.lerp(this.camera.x, targetCamX, 0.1);
         this.camera.y = Utils.lerp(this.camera.y, targetCamY, 0.1);
 
+        // Screen shake
+        if (Player.screenShakeAmount > 0) {
+            this.camera.x += (Math.random() - 0.5) * Player.screenShakeAmount * 2;
+            this.camera.y += (Math.random() - 0.5) * Player.screenShakeAmount * 2;
+        }
+
         // Update boss HP if fighting
         if (this.bossFight && this.currentBoss) {
             GameUI.updateBossHP(this.currentBoss);

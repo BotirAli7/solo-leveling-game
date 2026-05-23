@@ -86,6 +86,10 @@ const Player = {
     animFrame: 0,
     animTimer: 0,
     trailPositions: [],
+    slashEffects: [],
+    afterImages: [],
+    hitStopTimer: 0,
+    screenShakeAmount: 0,
 
     init() {
         this.recalcStats();
@@ -184,13 +188,37 @@ const Player = {
                 break;
         }
 
+        // Hit-stop effect (freeze frame)
+        if (this.hitStopTimer > 0) {
+            this.hitStopTimer -= dt;
+            return; // freeze everything for dramatic effect
+        }
+
+        // Screen shake decay
+        if (this.screenShakeAmount > 0) {
+            this.screenShakeAmount *= 0.85;
+            if (this.screenShakeAmount < 0.3) this.screenShakeAmount = 0;
+        }
+
         // Trail for visual effect
         if (this.state === 'run' || this.state === 'dodge') {
             this.trailPositions.unshift({ x: this.x, y: this.y, alpha: 1 });
-            if (this.trailPositions.length > 6) this.trailPositions.pop();
+            if (this.trailPositions.length > 8) this.trailPositions.pop();
         }
         this.trailPositions.forEach(t => t.alpha -= dt * 3);
         this.trailPositions = this.trailPositions.filter(t => t.alpha > 0);
+
+        // Update slash effects
+        this.slashEffects.forEach(s => s.life -= dt);
+        this.slashEffects = this.slashEffects.filter(s => s.life > 0);
+
+        // Update afterimages
+        if (this.state === 'dodge') {
+            this.afterImages.unshift({ x: this.x, y: this.y, alpha: 1 });
+            if (this.afterImages.length > 5) this.afterImages.pop();
+        }
+        this.afterImages.forEach(a => a.alpha -= dt * 4);
+        this.afterImages = this.afterImages.filter(a => a.alpha > 0);
 
         // Update shadows
         this.shadows.forEach(s => s.update(dt, this, dungeon));
@@ -286,6 +314,9 @@ const Player = {
         
         AudioEngine.playSlash();
 
+        // Slash visual effect
+        this.addSlashEffect();
+
         // Create attack hitbox
         const range = 50;
         const hitbox = {
@@ -306,6 +337,10 @@ const Player = {
                     Combat.dealDamage(enemy, damage, isCrit);
                     this.comboTimer = this.comboWindow;
                     
+                    // Hit-stop (freeze frame on hit)
+                    this.hitStopTimer = isCrit ? 0.1 : 0.04;
+                    this.screenShakeAmount = isCrit ? 8 : 3;
+                    
                     if (this.attackCombo > this.maxCombo) {
                         this.maxCombo = this.attackCombo;
                     }
@@ -316,6 +351,21 @@ const Player = {
         // Attack particles
         const px = this.x + (this.facing > 0 ? this.w + 20 : -20);
         ParticleSystem.hit(px, this.y + this.h/2, '#aaddff');
+    },
+
+    addSlashEffect() {
+        const cx = this.x + this.w/2 + this.facing * 25;
+        const cy = this.y + this.h/2;
+        const angles = [-0.6, 0.3, -0.1, 0.5];
+        this.slashEffects.push({
+            x: cx, y: cy,
+            angle: angles[this.attackCombo % 4],
+            facing: this.facing,
+            life: 0.25,
+            maxLife: 0.25,
+            length: 45 + this.attackCombo * 5,
+            color: this.attackCombo >= 3 ? '#7B2FF7' : '#00d4ff'
+        });
     },
 
     performDodge() {
@@ -508,16 +558,25 @@ const Player = {
         const sx = this.x - camera.x;
         const sy = this.y - camera.y;
 
+        // Draw afterimages
+        this.afterImages.forEach(ai => {
+            ctx.save();
+            ctx.globalAlpha = ai.alpha * 0.25;
+            ctx.fillStyle = '#7B2FF7';
+            ctx.fillRect(ai.x - camera.x + 2, ai.y - camera.y + 2, this.w - 4, this.h - 4);
+            ctx.restore();
+        });
+
         // Draw trail
         this.trailPositions.forEach(t => {
             ctx.save();
-            ctx.globalAlpha = t.alpha * 0.3;
+            ctx.globalAlpha = t.alpha * 0.4;
             ctx.fillStyle = '#00d4ff';
             ctx.fillRect(t.x - camera.x + 4, t.y - camera.y + 4, this.w - 8, this.h - 8);
             ctx.restore();
         });
 
-        // Draw shadows first (behind player)
+        // Draw shadows (behind player)
         this.shadows.forEach(s => s.draw(ctx, camera));
 
         // Invincibility flicker
@@ -527,86 +586,200 @@ const Player = {
 
         ctx.save();
 
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(sx + this.w/2, sy + this.h + 2, this.w/2 + 4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
         // Shadow glow under player
-        const gradient = ctx.createRadialGradient(sx + this.w/2, sy + this.h + 2, 0, sx + this.w/2, sy + this.h + 2, 25);
-        gradient.addColorStop(0, 'rgba(123, 47, 247, 0.3)');
+        const gradient = ctx.createRadialGradient(sx + this.w/2, sy + this.h + 2, 0, sx + this.w/2, sy + this.h + 2, 30);
+        gradient.addColorStop(0, 'rgba(123, 47, 247, 0.35)');
+        gradient.addColorStop(0.5, 'rgba(0, 212, 255, 0.1)');
         gradient.addColorStop(1, 'transparent');
         ctx.fillStyle = gradient;
-        ctx.fillRect(sx - 10, sy + this.h - 5, this.w + 20, 15);
+        ctx.fillRect(sx - 15, sy + this.h - 8, this.w + 30, 20);
 
         // Body
         ctx.save();
         if (this.facing < 0) {
             ctx.translate(sx + this.w, sy);
             ctx.scale(-1, 1);
-            ctx.translate(0, 0);
         } else {
             ctx.translate(sx, sy);
         }
 
-        // Legs
-        const legOffset = this.state === 'run' ? Math.sin(this.animFrame * Math.PI / 2) * 4 : 0;
-        ctx.fillStyle = '#1a1a2e';
-        ctx.fillRect(4, this.h - 14 + legOffset, 8, 14);
-        ctx.fillRect(this.w - 12, this.h - 14 - legOffset, 8, 14);
+        const bounce = this.state === 'run' ? Math.sin(this.animFrame * Math.PI) * 1.5 : 0;
 
-        // Body
-        ctx.fillStyle = this.state === 'hurt' ? '#ff4444' : '#16213e';
-        ctx.fillRect(2, 10, this.w - 4, this.h - 22);
+        // Legs with boots
+        const legOffset = this.state === 'run' ? Math.sin(this.animFrame * Math.PI / 2) * 5 : 0;
+        ctx.fillStyle = '#12122a';
+        ctx.fillRect(5, this.h - 16 + legOffset - bounce, 9, 16);
+        ctx.fillRect(this.w - 14, this.h - 16 - legOffset - bounce, 9, 16);
+        // Boots
+        ctx.fillStyle = '#1a1a35';
+        ctx.fillRect(4, this.h - 4 + legOffset - bounce, 11, 4);
+        ctx.fillRect(this.w - 15, this.h - 4 - legOffset - bounce, 11, 4);
 
-        // Coat/cloak
-        ctx.fillStyle = '#0f0f23';
-        ctx.fillRect(0, 12, 4, this.h - 26);
-        ctx.fillRect(this.w - 4, 12, 4, this.h - 26);
+        // Body — dark hunter coat
+        ctx.fillStyle = this.state === 'hurt' ? '#ff3344' : '#16213e';
+        ctx.fillRect(2, 10 - bounce, this.w - 4, this.h - 24);
+        // Body detail — belt
+        ctx.fillStyle = '#2a2a50';
+        ctx.fillRect(3, 20 - bounce, this.w - 6, 3);
+        // Chest emblem (system icon)
+        ctx.fillStyle = 'rgba(0, 212, 255, 0.25)';
+        ctx.fillRect(10, 13 - bounce, 8, 5);
+
+        // Coat/cloak with flowing effect
+        ctx.fillStyle = '#0d0d20';
+        ctx.fillRect(0, 12 - bounce, 5, this.h - 26);
+        ctx.fillRect(this.w - 5, 12 - bounce, 5, this.h - 26);
+        // Cloak bottom — wave
+        const cloakWave = Math.sin(Date.now() / 400) * 2;
+        ctx.fillRect(-1, this.h - 18 + cloakWave - bounce, 5, 6);
+        ctx.fillRect(this.w - 4, this.h - 18 - cloakWave - bounce, 5, 6);
+
+        // Shoulders
+        ctx.fillStyle = '#1a1a35';
+        ctx.fillRect(-1, 10 - bounce, 6, 5);
+        ctx.fillRect(this.w - 5, 10 - bounce, 6, 5);
 
         // Head
         ctx.fillStyle = '#d4a574';
-        ctx.fillRect(6, 0, this.w - 12, 14);
+        ctx.fillRect(6, 0 - bounce, this.w - 12, 14);
+        // Jaw line
+        ctx.fillStyle = '#c49464';
+        ctx.fillRect(7, 10 - bounce, this.w - 14, 3);
 
-        // Hair (dark)
+        // Hair (dark, spiky)
         ctx.fillStyle = '#0a0a1a';
-        ctx.fillRect(4, 0, this.w - 8, 6);
+        ctx.fillRect(4, -2 - bounce, this.w - 8, 7);
+        // Spiky hair tips
+        ctx.fillRect(3, -4 - bounce, 4, 3);
+        ctx.fillRect(8, -3 - bounce, 3, 2);
+        ctx.fillRect(this.w - 7, -4 - bounce, 4, 3);
+        ctx.fillRect(this.w - 11, -3 - bounce, 3, 2);
 
-        // Eyes (glow purple when powerful)
+        // Eyes — glowing
         const eyeColor = this.level >= 10 ? '#7B2FF7' : '#00d4ff';
+        ctx.fillStyle = '#000';
+        ctx.fillRect(8, 5 - bounce, 5, 4);
+        ctx.fillRect(this.w - 13, 5 - bounce, 5, 4);
         ctx.fillStyle = eyeColor;
-        ctx.fillRect(9, 6, 3, 3);
-        ctx.fillRect(this.w - 12, 6, 3, 3);
-
+        ctx.fillRect(9, 6 - bounce, 3, 2);
+        ctx.fillRect(this.w - 12, 6 - bounce, 3, 2);
         // Eye glow
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 12;
         ctx.shadowColor = eyeColor;
-        ctx.fillRect(9, 6, 3, 3);
-        ctx.fillRect(this.w - 12, 6, 3, 3);
+        ctx.fillRect(9, 6 - bounce, 3, 2);
+        ctx.fillRect(this.w - 12, 6 - bounce, 3, 2);
         ctx.shadowBlur = 0;
+
+        // Eye trail (when running)
+        if (this.state === 'run' || this.state === 'dodge') {
+            ctx.globalAlpha = 0.4;
+            ctx.fillStyle = eyeColor;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = eyeColor;
+            ctx.fillRect(this.w - 12 + 3, 6 - bounce, 6, 1);
+            ctx.fillRect(9 + 3, 6 - bounce, 6, 1);
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+        }
 
         // Weapon (dagger)
         if (this.state === 'attack') {
-            ctx.fillStyle = '#c0c0c0';
+            const swingProgress = 1 - (this.attackTimer / this.attackDuration);
             ctx.save();
-            ctx.translate(this.w, this.h/2 - 5);
-            ctx.rotate(-0.5 + (this.attackTimer / this.attackDuration) * 1.5);
-            ctx.fillRect(0, -2, 22, 3);
-            ctx.fillStyle = '#888';
-            ctx.fillRect(-3, -3, 6, 5);
+            ctx.translate(this.w + 2, this.h/2 - 5 - bounce);
+            ctx.rotate(-0.8 + swingProgress * 2.0);
+            // Blade
+            ctx.fillStyle = '#e0e0e0';
+            ctx.fillRect(0, -2, 26, 3);
+            // Edge highlight
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(4, -2, 20, 1);
+            // Blade glow
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = eyeColor;
+            ctx.fillRect(4, -2, 20, 1);
+            ctx.shadowBlur = 0;
+            // Handle
+            ctx.fillStyle = '#555';
+            ctx.fillRect(-4, -4, 7, 7);
+            // Pommel
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(-5, -2, 2, 3);
             ctx.restore();
         } else {
-            ctx.fillStyle = '#aaa';
-            ctx.fillRect(this.w - 2, 15, 2, 15);
+            // Idle weapon — dagger at side
+            ctx.fillStyle = '#bbb';
+            ctx.fillRect(this.w - 1, 16 - bounce, 2, 14);
+            ctx.fillStyle = '#777';
+            ctx.fillRect(this.w - 2, 14 - bounce, 4, 4);
         }
 
         ctx.restore();
 
-        // Aura effect for high levels
-        if (this.level >= 10) {
+        // Draw slash effects
+        this.slashEffects.forEach(slash => {
             ctx.save();
-            ctx.globalAlpha = 0.15 + Math.sin(Date.now() / 300) * 0.1;
-            const auraGrad = ctx.createRadialGradient(sx + this.w/2, sy + this.h/2, 5, sx + this.w/2, sy + this.h/2, 40);
-            auraGrad.addColorStop(0, 'rgba(123, 47, 247, 0.4)');
+            const alpha = slash.life / slash.maxLife;
+            const progress = 1 - alpha;
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.translate(slash.x - camera.x, slash.y - camera.y);
+            ctx.rotate(slash.angle);
+            ctx.scale(slash.facing, 1);
+
+            // Main arc
+            ctx.strokeStyle = slash.color;
+            ctx.lineWidth = 3 - progress * 2;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = slash.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, slash.length * (0.5 + progress * 0.5), -0.8, 0.8);
+            ctx.stroke();
+
+            // Inner bright arc
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, slash.length * (0.5 + progress * 0.5) - 2, -0.5, 0.5);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.restore();
+        });
+
+        // Aura effect — shadow monarch energy
+        if (this.level >= 5) {
+            ctx.save();
+            const auraIntensity = Math.min(1, (this.level - 5) / 15);
+            ctx.globalAlpha = (0.08 + Math.sin(Date.now() / 300) * 0.06) * auraIntensity;
+            const auraGrad = ctx.createRadialGradient(sx + this.w/2, sy + this.h/2, 3, sx + this.w/2, sy + this.h/2, 45);
+            auraGrad.addColorStop(0, 'rgba(123, 47, 247, 0.6)');
+            auraGrad.addColorStop(0.5, 'rgba(0, 212, 255, 0.2)');
             auraGrad.addColorStop(1, 'transparent');
             ctx.fillStyle = auraGrad;
-            ctx.fillRect(sx - 30, sy - 20, this.w + 60, this.h + 40);
+            ctx.fillRect(sx - 35, sy - 25, this.w + 70, this.h + 50);
             ctx.restore();
+        }
+
+        // Level >= 10: shadow wisps around player
+        if (this.level >= 10 && Math.random() > 0.85) {
+            ParticleSystem.add(new Particle(
+                this.x + Utils.randomRange(-10, this.w + 10),
+                this.y + this.h,
+                {
+                    vx: Utils.randomRange(-0.5, 0.5),
+                    vy: Utils.randomRange(-2, -0.5),
+                    life: Utils.randomRange(0.4, 0.8),
+                    size: Utils.randomRange(2, 4),
+                    color: Utils.randomChoice(['#7B2FF7', '#9333ea']),
+                    glow: true
+                }
+            ));
         }
 
         ctx.restore();

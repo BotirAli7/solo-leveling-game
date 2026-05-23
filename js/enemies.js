@@ -321,18 +321,47 @@ class Enemy {
         }
 
         // HP bar above enemy
-        if (this.hp < this.maxHp && !this.dead) {
-            const barW = this.w + 10;
-            const barH = 4;
+        if (!this.dead) {
+            const barW = this.w + 14;
+            const barH = 5;
             const barX = sx + (this.w - barW) / 2;
-            const barY = sy - 10;
+            const barY = sy - 14;
+            const hpRatio = this.hp / this.maxHp;
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-            ctx.fillRect(barX, barY, barW, barH);
-            ctx.fillStyle = this.isBoss ? '#ff2d55' : '#ff4444';
-            ctx.fillRect(barX, barY, barW * (this.hp / this.maxHp), barH);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            // Background
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+            // HP fill
+            const hpColor = hpRatio > 0.5 ? '#22cc44' : hpRatio > 0.25 ? '#ffaa00' : '#ff2233';
+            ctx.fillStyle = hpColor;
+            ctx.fillRect(barX, barY, barW * hpRatio, barH);
+            // Shine
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(barX, barY, barW * hpRatio, barH / 2);
+            // Border
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 0.5;
             ctx.strokeRect(barX, barY, barW, barH);
+
+            // Enemy name (for bosses)
+            if (this.isBoss) {
+                ctx.fillStyle = '#ff4444';
+                ctx.font = 'bold 8px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.shadowBlur = 4;
+                ctx.shadowColor = '#ff0000';
+                ctx.fillText(this.name, sx + this.w/2, barY - 5);
+                ctx.shadowBlur = 0;
+            }
+
+            // Detection indicator
+            const distToPlayer = Utils.distance(this.x + this.w/2, this.y + this.h/2, Player.x + Player.w/2, Player.y + Player.h/2);
+            if (this.state === 'chase' || this.state === 'attack') {
+                ctx.fillStyle = '#ff2222';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('!', sx + this.w/2, barY - (this.isBoss ? 14 : 5));
+            }
         }
 
         ctx.restore();

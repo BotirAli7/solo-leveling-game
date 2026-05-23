@@ -277,106 +277,160 @@ class Dungeon {
             ry > ctx.canvas.height + 50 || ry + room.height < -50) return;
 
         const isCurrentRoom = room === this.currentRoom;
+        const time = Date.now();
 
-        // Floor
-        ctx.fillStyle = isCurrentRoom ? '#0a0a14' : '#060610';
+        // Floor base
+        ctx.fillStyle = isCurrentRoom ? '#08080f' : '#050508';
         ctx.fillRect(rx, ry, room.width, room.height);
 
-        // Floor pattern (tiles)
-        ctx.strokeStyle = isCurrentRoom ? 'rgba(0, 212, 255, 0.03)' : 'rgba(0, 100, 150, 0.02)';
-        ctx.lineWidth = 1;
+        // Isometric floor tiles with variation
         const tileSize = 40;
         for (let tx = 0; tx < room.width; tx += tileSize) {
+            for (let ty = 0; ty < room.height; ty += tileSize) {
+                const tileSeed = ((tx * 7 + ty * 13) % 100) / 100;
+                const brightness = isCurrentRoom ? 8 + tileSeed * 6 : 4 + tileSeed * 3;
+                ctx.fillStyle = `rgb(${brightness}, ${brightness}, ${brightness + 8})`;
+                ctx.fillRect(rx + tx + 1, ry + ty + 1, tileSize - 2, tileSize - 2);
+
+                // Random crack marks
+                if (tileSeed > 0.8) {
+                    ctx.strokeStyle = `rgba(0, 212, 255, ${0.03 + tileSeed * 0.02})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rx + tx + 5, ry + ty + tileSize * 0.3);
+                    ctx.lineTo(rx + tx + tileSize * 0.7, ry + ty + tileSize * 0.6);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Grid lines (subtle)
+        ctx.strokeStyle = isCurrentRoom ? 'rgba(0, 212, 255, 0.025)' : 'rgba(0, 100, 150, 0.015)';
+        ctx.lineWidth = 1;
+        for (let tx = 0; tx <= room.width; tx += tileSize) {
             ctx.beginPath();
             ctx.moveTo(rx + tx, ry);
             ctx.lineTo(rx + tx, ry + room.height);
             ctx.stroke();
         }
-        for (let ty = 0; ty < room.height; ty += tileSize) {
+        for (let ty = 0; ty <= room.height; ty += tileSize) {
             ctx.beginPath();
             ctx.moveTo(rx, ry + ty);
             ctx.lineTo(rx + room.width, ry + ty);
             ctx.stroke();
         }
 
-        // Walls
-        ctx.strokeStyle = isCurrentRoom ? 'rgba(0, 212, 255, 0.2)' : 'rgba(0, 100, 150, 0.1)';
+        // Thick walls with depth
+        const wallThick = 16;
+        // Top wall
+        ctx.fillStyle = '#0c0c18';
+        ctx.fillRect(rx, ry, room.width, wallThick);
+        ctx.fillStyle = '#101020';
+        ctx.fillRect(rx, ry + wallThick, room.width, 4);
+        // Bottom wall
+        ctx.fillStyle = '#0c0c18';
+        ctx.fillRect(rx, ry + room.height - wallThick/2, room.width, wallThick/2);
+        // Left wall
+        ctx.fillStyle = '#0c0c18';
+        ctx.fillRect(rx, ry, wallThick, room.height);
+        ctx.fillStyle = '#101020';
+        ctx.fillRect(rx + wallThick, ry, 4, room.height);
+        // Right wall
+        ctx.fillStyle = '#0c0c18';
+        ctx.fillRect(rx + room.width - wallThick, ry, wallThick, room.height);
+        ctx.fillStyle = '#101020';
+        ctx.fillRect(rx + room.width - wallThick - 4, ry, 4, room.height);
+
+        // Wall border glow
+        ctx.strokeStyle = isCurrentRoom ? 'rgba(0, 212, 255, 0.15)' : 'rgba(0, 100, 150, 0.08)';
         ctx.lineWidth = 2;
         ctx.strokeRect(rx, ry, room.width, room.height);
 
-        // Wall glow (inner)
-        const wallGrad = ctx.createLinearGradient(rx, ry, rx, ry + 30);
-        wallGrad.addColorStop(0, 'rgba(0, 212, 255, 0.06)');
+        // Wall glow gradient (top)
+        const wallGrad = ctx.createLinearGradient(rx, ry, rx, ry + 50);
+        wallGrad.addColorStop(0, `rgba(0, 212, 255, ${isCurrentRoom ? 0.06 : 0.02})`);
         wallGrad.addColorStop(1, 'transparent');
         ctx.fillStyle = wallGrad;
-        ctx.fillRect(rx, ry, room.width, 30);
+        ctx.fillRect(rx, ry, room.width, 50);
 
-        // Wall decorations
-        ctx.fillStyle = '#0e0e1a';
-        ctx.fillRect(rx, ry, room.width, 18); // Top wall
-        ctx.fillRect(rx, ry + room.height - 10, room.width, 10); // Bottom wall
-        ctx.fillRect(rx, ry, 12, room.height); // Left wall
-        ctx.fillRect(rx + room.width - 12, ry, 12, room.height); // Right wall
+        // Corner accents (glowing L-brackets)
+        const cs = 20;
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.12 + Math.sin(time / 2000) * 0.05})`;
+        ctx.lineWidth = 2;
+        [
+            [rx + 4, ry + 4, rx + cs, ry + 4, rx + 4, ry + cs],
+            [rx + room.width - 4, ry + 4, rx + room.width - cs, ry + 4, rx + room.width - 4, ry + cs],
+            [rx + 4, ry + room.height - 4, rx + cs, ry + room.height - 4, rx + 4, ry + room.height - cs],
+            [rx + room.width - 4, ry + room.height - 4, rx + room.width - cs, ry + room.height - 4, rx + room.width - 4, ry + room.height - cs]
+        ].forEach(([x1, y1, x2, y2, x3, y3]) => {
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x1, y1);
+            ctx.lineTo(x3, y3);
+            ctx.stroke();
+        });
 
-        // Corner accents
-        const cornerSize = 15;
-        ctx.strokeStyle = 'rgba(0, 212, 255, 0.15)';
-        ctx.lineWidth = 1;
-        // Top-left
-        ctx.beginPath();
-        ctx.moveTo(rx + cornerSize, ry);
-        ctx.lineTo(rx, ry);
-        ctx.lineTo(rx, ry + cornerSize);
-        ctx.stroke();
-        // Top-right
-        ctx.beginPath();
-        ctx.moveTo(rx + room.width - cornerSize, ry);
-        ctx.lineTo(rx + room.width, ry);
-        ctx.lineTo(rx + room.width, ry + cornerSize);
-        ctx.stroke();
-        // Bottom-left
-        ctx.beginPath();
-        ctx.moveTo(rx + cornerSize, ry + room.height);
-        ctx.lineTo(rx, ry + room.height);
-        ctx.lineTo(rx, ry + room.height - cornerSize);
-        ctx.stroke();
-        // Bottom-right
-        ctx.beginPath();
-        ctx.moveTo(rx + room.width - cornerSize, ry + room.height);
-        ctx.lineTo(rx + room.width, ry + room.height);
-        ctx.lineTo(rx + room.width, ry + room.height - cornerSize);
-        ctx.stroke();
+        // Torches on walls (every 120px along top and bottom)
+        if (isCurrentRoom) {
+            for (let tx = 80; tx < room.width - 60; tx += 120) {
+                this.drawTorch(ctx, rx + tx, ry + 8, time);
+                this.drawTorch(ctx, rx + tx, ry + room.height - 18, time + tx * 50);
+            }
+        }
 
         // Room type indicators
         if (room.type === 'treasure' && !room.cleared) {
-            // Draw chest
-            const chestX = rx + room.width / 2 - 12;
-            const chestY = ry + room.height / 2 - 10;
+            const chestX = rx + room.width / 2 - 14;
+            const chestY = ry + room.height / 2 - 12;
+            // Glow ring
+            ctx.save();
+            ctx.globalAlpha = 0.15 + Math.sin(time / 400) * 0.1;
+            const chestGlow = ctx.createRadialGradient(chestX + 14, chestY + 10, 5, chestX + 14, chestY + 10, 50);
+            chestGlow.addColorStop(0, 'rgba(255, 215, 0, 0.5)');
+            chestGlow.addColorStop(1, 'transparent');
+            ctx.fillStyle = chestGlow;
+            ctx.fillRect(chestX - 40, chestY - 40, 108, 100);
+            ctx.restore();
+            // Chest body
+            ctx.fillStyle = '#6B4C12';
+            ctx.fillRect(chestX, chestY, 28, 20);
             ctx.fillStyle = '#8B6914';
-            ctx.fillRect(chestX, chestY, 24, 18);
+            ctx.fillRect(chestX + 1, chestY + 1, 26, 9);
             ctx.fillStyle = '#DAA520';
-            ctx.fillRect(chestX + 2, chestY + 2, 20, 7);
+            ctx.fillRect(chestX + 2, chestY + 2, 24, 7);
+            // Lock
             ctx.fillStyle = '#FFD700';
-            ctx.fillRect(chestX + 10, chestY + 5, 4, 8);
-            // Glow
-            ctx.shadowBlur = 15;
+            ctx.shadowBlur = 12;
             ctx.shadowColor = '#FFD700';
-            ctx.fillRect(chestX + 10, chestY + 5, 4, 8);
+            ctx.fillRect(chestX + 12, chestY + 6, 4, 9);
             ctx.shadowBlur = 0;
+            // Metal bands
+            ctx.fillStyle = '#555';
+            ctx.fillRect(chestX, chestY + 10, 28, 2);
         }
 
         if (room.type === 'boss' && !room.cleared) {
-            // Ominous glow
+            // Blood-red ominous glow
             ctx.save();
-            ctx.globalAlpha = 0.1 + Math.sin(Date.now() / 500) * 0.05;
+            ctx.globalAlpha = 0.08 + Math.sin(time / 500) * 0.04;
             const bossGlow = ctx.createRadialGradient(
-                rx + room.width/2, ry + room.height/2, 20,
-                rx + room.width/2, ry + room.height/2, 200
+                rx + room.width/2, ry + room.height/2, 30,
+                rx + room.width/2, ry + room.height/2, 250
             );
-            bossGlow.addColorStop(0, 'rgba(255, 0, 64, 0.3)');
+            bossGlow.addColorStop(0, 'rgba(255, 0, 40, 0.4)');
+            bossGlow.addColorStop(0.5, 'rgba(120, 0, 20, 0.15)');
             bossGlow.addColorStop(1, 'transparent');
             ctx.fillStyle = bossGlow;
             ctx.fillRect(rx, ry, room.width, room.height);
+            ctx.restore();
+
+            // Skull warning
+            ctx.save();
+            ctx.globalAlpha = 0.2 + Math.sin(time / 800) * 0.1;
+            ctx.fillStyle = '#ff0030';
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('☠', rx + room.width/2, ry + 40);
             ctx.restore();
         }
 
@@ -384,6 +438,34 @@ class Dungeon {
         if (isCurrentRoom) {
             ParticleSystem.ambient(room.worldX, room.worldY, room.width, room.height);
         }
+    }
+
+    drawTorch(ctx, x, y, timeSeed) {
+        const t = Date.now() + timeSeed;
+        const flicker = Math.sin(t / 100) * 0.3 + Math.sin(t / 67) * 0.2;
+
+        // Torch bracket
+        ctx.fillStyle = '#444';
+        ctx.fillRect(x - 2, y, 4, 10);
+
+        // Flame glow
+        ctx.save();
+        const glowR = 35 + flicker * 10;
+        const glow = ctx.createRadialGradient(x, y, 2, x, y, glowR);
+        glow.addColorStop(0, `rgba(255, 140, 0, ${0.15 + flicker * 0.05})`);
+        glow.addColorStop(0.5, `rgba(255, 80, 0, ${0.06 + flicker * 0.02})`);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - glowR, y - glowR, glowR * 2, glowR * 2);
+        ctx.restore();
+
+        // Flame
+        ctx.fillStyle = '#ff6600';
+        ctx.fillRect(x - 2, y - 5, 4, 5);
+        ctx.fillStyle = '#ffaa00';
+        ctx.fillRect(x - 1, y - 7 + flicker * 2, 2, 4);
+        ctx.fillStyle = '#ffdd44';
+        ctx.fillRect(x, y - 6 + flicker, 1, 2);
     }
 
     drawDoorway(ctx, camera, room, door) {
