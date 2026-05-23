@@ -1,0 +1,138 @@
+/* ========================================
+   SOLO LEVELING: SHADOW MONARCH
+   Main Stylesheet — Anime-Accurate Design
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+:root {
+    --bg-dark: #05050a;
+    --bg-darker: #020205;
+    --system-blue: #00d4ff;
+    --system-blue-dim: #005a6e;
+    --system-glow: rgba(0, 212, 255, 0.3);
+    --arise-purple: #7B2FF7;
+    --arise-red: #ff0040;
+    --arise-glow: rgba(123, 47, 247, 0.5);
+    --hp-red: #ff2d55;
+    --hp-dark: #4a0011;
+    --mp-blue: #007aff;
+    --mp-dark: #001a3a;
+    --exp-gold: #ffcc00;
+    --exp-dark: #3a2e00;
+    --gold-color: #ffd700;
+    --text-primary: #e0e8ff;
+    --text-dim: #5a6080;
+    --shadow-purple: #9333ea;
+    --crit-orange: #ffaa00;
+    --heal-green: #00ff88;
+    --border-glow: rgba(0, 212, 255, 0.15);
+    --font-system: 'Orbitron', monospace;
+    --font-ui: 'Rajdhani', sans-serif;
+    --font-pixel: 'Press Start 2P', monospace;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    font-family: var(--font-ui);
+    color: var(--text-primary);
+    cursor: default;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ========== LOADING SCREEN ========== */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-darker);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.loading-logo {
+    font-family: var(--font-system);
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--system-blue);
+    text-shadow: 0 0 30px var(--system-glow), 0 0 60px var(--system-glow);
+    letter-spacing: 8px;
+    margin-bottom: 8px;
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.loading-subtitle {
+    font-family: var(--font-system);
+    font-size: 1rem;
+    color: var(--arise-purple);
+    letter-spacing: 12px;
+    margin-bottom: 40px;
+    text-shadow: 0 0 20px var(--arise-glow);
+}
+
+.loading-bar-container {
+    width: 400px;
+    height: 4px;
+    background: rgba(0, 212, 255, 0.1);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.loading-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--system-blue), var(--arise-purple));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--system-glow);
+}
+
+.loading-text {
+    font-family: var(--font-system);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+}
+
+/* ========== GAME CANVAS ========== */
+#game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-dark);
+    z-index: 1;
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--system-blue-dim);
+    border-radius: 3px;
+}

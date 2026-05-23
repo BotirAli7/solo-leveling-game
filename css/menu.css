@@ -1,0 +1,341 @@
+/* ========================================
+   MAIN MENU — Anime-style ARISE screen
+   ======================================== */
+
+#main-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-darker);
+    overflow: hidden;
+}
+
+.menu-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(ellipse at 50% 120%, rgba(123, 47, 247, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 40%),
+        radial-gradient(ellipse at 80% 30%, rgba(123, 47, 247, 0.08) 0%, transparent 40%);
+    animation: menu-bg-drift 8s ease-in-out infinite alternate;
+}
+
+@keyframes menu-bg-drift {
+    0% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+.menu-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.menu-particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--arise-purple);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--arise-glow), 0 0 12px var(--arise-glow);
+    animation: float-up linear infinite;
+}
+
+@keyframes float-up {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 0.5;
+    }
+    100% {
+        transform: translateY(-100vh) scale(0);
+        opacity: 0;
+    }
+}
+
+.menu-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
+/* GLITCH TITLE */
+.menu-title-container {
+    margin-bottom: 60px;
+}
+
+.menu-glitch {
+    font-family: var(--font-system);
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: 12px;
+    position: relative;
+    text-shadow: 0 0 40px var(--system-glow);
+    animation: glitch-text 4s ease-in-out infinite;
+}
+
+.menu-glitch::before,
+.menu-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.menu-glitch::before {
+    color: var(--arise-purple);
+    animation: glitch-before 3s ease-in-out infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    z-index: -1;
+}
+
+.menu-glitch::after {
+    color: var(--system-blue);
+    animation: glitch-after 3s ease-in-out infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    z-index: -1;
+}
+
+@keyframes glitch-text {
+    0%, 95%, 100% { transform: none; }
+    96% { transform: translate(-2px, 1px); }
+    97% { transform: translate(2px, -1px); }
+    98% { transform: translate(-1px, -1px); }
+}
+
+@keyframes glitch-before {
+    0%, 95%, 100% { transform: none; }
+    96% { transform: translate(3px, 0); }
+    97% { transform: translate(-3px, 0); }
+}
+
+@keyframes glitch-after {
+    0%, 95%, 100% { transform: none; }
+    96% { transform: translate(-3px, 0); }
+    97% { transform: translate(3px, 0); }
+}
+
+.menu-subtitle {
+    font-family: var(--font-system);
+    font-size: 1.2rem;
+    color: var(--arise-purple);
+    letter-spacing: 16px;
+    margin-top: 10px;
+    text-shadow: 0 0 20px var(--arise-glow);
+    animation: subtitle-pulse 3s ease-in-out infinite;
+}
+
+@keyframes subtitle-pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* MENU BUTTONS */
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 50px;
+}
+
+.menu-btn {
+    position: relative;
+    width: 280px;
+    height: 56px;
+    background: transparent;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.menu-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(123, 47, 247, 0.05));
+    transition: all 0.3s ease;
+}
+
+.menu-btn:hover {
+    border-color: var(--system-blue);
+    box-shadow: 0 0 20px var(--system-glow), inset 0 0 20px rgba(0, 212, 255, 0.05);
+    transform: scale(1.02);
+}
+
+.menu-btn:hover::before {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(123, 47, 247, 0.1));
+}
+
+.menu-btn:active {
+    transform: scale(0.98);
+}
+
+.menu-btn .btn-text {
+    position: relative;
+    z-index: 2;
+}
+
+/* ARISE BUTTON — Special */
+.arise-btn {
+    width: 320px;
+    height: 64px;
+    border: 2px solid var(--arise-purple);
+    font-size: 1.2rem;
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+    animation: arise-btn-pulse 2s ease-in-out infinite;
+}
+
+.arise-btn::before {
+    background: linear-gradient(135deg, rgba(123, 47, 247, 0.1), rgba(255, 0, 64, 0.05));
+}
+
+.arise-btn:hover {
+    border-color: var(--arise-purple);
+    box-shadow: 0 0 30px var(--arise-glow), 0 0 60px rgba(123, 47, 247, 0.2), inset 0 0 30px rgba(123, 47, 247, 0.1);
+}
+
+.arise-btn .btn-glow {
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, transparent 30%, var(--arise-purple) 50%, transparent 70%);
+    opacity: 0;
+    animation: btn-glow-sweep 3s ease-in-out infinite;
+}
+
+@keyframes arise-btn-pulse {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(123, 47, 247, 0.2);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(123, 47, 247, 0.4), 0 0 60px rgba(123, 47, 247, 0.1);
+    }
+}
+
+@keyframes btn-glow-sweep {
+    0%, 100% { 
+        opacity: 0;
+        transform: translateX(-100%);
+    }
+    50% {
+        opacity: 0.3;
+    }
+    100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+.menu-quote {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-style: italic;
+    letter-spacing: 2px;
+    opacity: 0.6;
+}
+
+/* ========== GAME OVER ========== */
+#game-over {
+    position: fixed;
+    inset: 0;
+    z-index: 8000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 0, 0, 0.95);
+    animation: fade-in 1s ease;
+}
+
+.game-over-text {
+    font-family: var(--font-system);
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--hp-red);
+    text-shadow: 0 0 50px rgba(255, 45, 85, 0.5);
+    letter-spacing: 15px;
+    margin-bottom: 20px;
+    animation: death-pulse 2s ease-in-out infinite;
+}
+
+@keyframes death-pulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+.game-over-sub {
+    font-family: var(--font-ui);
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+    letter-spacing: 3px;
+}
+
+.game-over-content {
+    text-align: center;
+}
+
+/* ========== VICTORY ========== */
+#victory-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 8000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 5, 15, 0.95);
+    animation: fade-in 1s ease;
+}
+
+.victory-content {
+    text-align: center;
+}
+
+.victory-text {
+    font-family: var(--font-system);
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--exp-gold);
+    text-shadow: 0 0 40px rgba(255, 204, 0, 0.5);
+    letter-spacing: 10px;
+    margin-bottom: 30px;
+}
+
+.victory-rewards {
+    font-family: var(--font-ui);
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    margin-bottom: 40px;
+    line-height: 2;
+}
+
+.reward-line {
+    padding: 5px 0;
+}
+
+.reward-gold { color: var(--gold-color); }
+.reward-exp { color: var(--exp-gold); }
+.reward-item { color: var(--system-blue); }
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

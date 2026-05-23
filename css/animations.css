@@ -1,0 +1,289 @@
+/* ========================================
+   ANIMATIONS — ARISE, Level Up, Effects
+   ======================================== */
+
+/* ========== ARISE OVERLAY ========== */
+#arise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+}
+
+.arise-cracks {
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(ellipse at 50% 60%, rgba(123, 47, 247, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 30% 70%, rgba(255, 0, 64, 0.1) 0%, transparent 40%),
+        radial-gradient(ellipse at 70% 50%, rgba(123, 47, 247, 0.15) 0%, transparent 30%);
+    animation: arise-cracks-pulse 2s ease-in-out infinite;
+}
+
+@keyframes arise-cracks-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.arise-text-container {
+    position: relative;
+    z-index: 2;
+}
+
+.arise-main-text {
+    font-family: var(--font-system);
+    font-size: 7rem;
+    font-weight: 900;
+    letter-spacing: 25px;
+    background: linear-gradient(180deg, #a855f7 0%, #7c3aed 30%, #dc2626 70%, #991b1b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(123, 47, 247, 0.8)) drop-shadow(0 0 60px rgba(255, 0, 64, 0.4));
+    animation: arise-text-appear 2s ease-out;
+    position: relative;
+}
+
+.arise-main-text::after {
+    content: 'A R I S E';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: arise-text-shimmer 1s ease-in-out infinite alternate;
+}
+
+@keyframes arise-text-appear {
+    0% {
+        transform: scale(0.3) translateY(50px);
+        opacity: 0;
+        filter: blur(20px);
+    }
+    30% {
+        transform: scale(1.3) translateY(-10px);
+        opacity: 1;
+        filter: blur(0);
+    }
+    60% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes arise-text-shimmer {
+    0% { opacity: 0.3; }
+    100% { opacity: 0.7; }
+}
+
+.arise-light {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 100vh;
+    background: linear-gradient(0deg, rgba(123, 47, 247, 0.5) 0%, rgba(123, 47, 247, 0.1) 30%, transparent 60%);
+    animation: arise-light-beam 2s ease-out;
+}
+
+@keyframes arise-light-beam {
+    0% {
+        height: 0;
+        opacity: 0;
+    }
+    50% {
+        height: 100vh;
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.5;
+    }
+}
+
+/* ========== PULSE GLOW ========== */
+@keyframes pulse-glow {
+    0%, 100% {
+        text-shadow: 0 0 20px var(--system-glow), 0 0 40px var(--system-glow);
+    }
+    50% {
+        text-shadow: 0 0 30px var(--system-glow), 0 0 60px var(--system-glow), 0 0 80px rgba(0, 212, 255, 0.2);
+    }
+}
+
+/* ========== SCREEN SHAKE ========== */
+@keyframes screen-shake {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5px, -3px); }
+    20% { transform: translate(4px, 5px); }
+    30% { transform: translate(-3px, -2px); }
+    40% { transform: translate(5px, 1px); }
+    50% { transform: translate(-2px, 4px); }
+    60% { transform: translate(3px, -4px); }
+    70% { transform: translate(-4px, 2px); }
+    80% { transform: translate(2px, -3px); }
+    90% { transform: translate(-1px, 3px); }
+}
+
+.shake {
+    animation: screen-shake 0.4s ease-in-out;
+}
+
+.shake-heavy {
+    animation: screen-shake 0.6s ease-in-out;
+}
+
+/* ========== FLASH ========== */
+@keyframes flash-white {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+@keyframes flash-red {
+    0% { background: rgba(255, 0, 0, 0.3); }
+    100% { background: transparent; }
+}
+
+.flash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 8500;
+    pointer-events: none;
+}
+
+.flash-overlay.white {
+    background: rgba(255, 255, 255, 0.6);
+    animation: flash-white 0.3s ease-out forwards;
+}
+
+.flash-overlay.red {
+    animation: flash-red 0.4s ease-out forwards;
+}
+
+.flash-overlay.purple {
+    background: rgba(123, 47, 247, 0.3);
+    animation: flash-white 0.5s ease-out forwards;
+}
+
+/* ========== LEVEL UP ANIMATION ========== */
+@keyframes levelup-burst {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+.levelup-ring {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100px;
+    height: 100px;
+    margin: -50px 0 0 -50px;
+    border: 2px solid var(--system-blue);
+    border-radius: 50%;
+    z-index: 8500;
+    pointer-events: none;
+    animation: levelup-burst 1s ease-out forwards;
+    box-shadow: 0 0 30px var(--system-glow);
+}
+
+/* ========== SKILL EFFECTS ========== */
+@keyframes slash-effect {
+    0% {
+        transform: scaleX(0);
+        opacity: 1;
+    }
+    50% {
+        transform: scaleX(1);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scaleX(1.5);
+        opacity: 0;
+    }
+}
+
+/* ========== ENEMY HIT ========== */
+@keyframes enemy-hit {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(3); }
+}
+
+/* ========== SHADOW APPEAR ========== */
+@keyframes shadow-materialize {
+    0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(20px) scale(0.8);
+    }
+    50% {
+        filter: blur(5px) brightness(2);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0) brightness(1);
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ========== BOSS ENTRANCE ========== */
+@keyframes boss-entrance-bg {
+    0% { background: rgba(0, 0, 0, 0); }
+    50% { background: rgba(0, 0, 0, 0.8); }
+    100% { background: rgba(0, 0, 0, 0); }
+}
+
+/* ========== ITEM DROP ========== */
+@keyframes item-drop-glow {
+    0%, 100% { 
+        filter: brightness(1);
+        transform: translateY(0);
+    }
+    50% { 
+        filter: brightness(1.5);
+        transform: translateY(-4px);
+    }
+}
+
+/* ========== MOBILE JOYSTICK ========== */
+.mobile-joystick {
+    position: fixed;
+    bottom: 120px;
+    left: 60px;
+    width: 120px;
+    height: 120px;
+    border: 2px solid rgba(0, 212, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(0, 10, 20, 0.3);
+    z-index: 150;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.joystick-knob {
+    width: 50px;
+    height: 50px;
+    border: 2px solid var(--system-blue);
+    border-radius: 50%;
+    background: rgba(0, 212, 255, 0.15);
+    box-shadow: 0 0 10px var(--system-glow);
+}
+
+@media (max-width: 768px) {
+    .mobile-joystick {
+        display: flex;
+    }
+}
