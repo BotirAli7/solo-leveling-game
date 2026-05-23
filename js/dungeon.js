@@ -178,16 +178,16 @@ class Dungeon {
         room.doorways.forEach(door => {
             let transition = false;
 
-            if (door.dir === 'east' && px > room.worldX + room.width - 15) {
+            if (door.dir === 'east' && px > room.worldX + room.width + 20) {
                 transition = true;
             }
-            if (door.dir === 'west' && px < room.worldX + 15) {
+            if (door.dir === 'west' && px < room.worldX - 20) {
                 transition = true;
             }
-            if (door.dir === 'south' && py > room.worldY + room.height - 15) {
+            if (door.dir === 'south' && py > room.worldY + room.height + 20) {
                 transition = true;
             }
-            if (door.dir === 'north' && py < room.worldY + 15) {
+            if (door.dir === 'north' && py < room.worldY - 20) {
                 transition = true;
             }
 

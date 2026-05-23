@@ -219,7 +219,21 @@ const Player = {
     clampPosition(dungeon) {
         if (dungeon && dungeon.currentRoom) {
             const room = dungeon.currentRoom;
-            this.x = Utils.clamp(this.x, room.worldX + 20, room.worldX + room.width - this.w - 20);
+            const midY = room.worldY + room.height / 2;
+            const doorHalf = 25;
+            const inDoorwayY = (this.y + this.h/2) > midY - doorHalf && (this.y + this.h/2) < midY + doorHalf;
+
+            // Allow passage through doorways when room is cleared
+            if (room.cleared && inDoorwayY) {
+                // East doorway — let the player walk past the right edge
+                const hasEast = room.doorways.some(d => d.dir === 'east');
+                const hasWest = room.doorways.some(d => d.dir === 'west');
+                const minX = hasWest ? room.worldX - 80 : room.worldX + 20;
+                const maxX = hasEast ? room.worldX + room.width + 80 : room.worldX + room.width - this.w - 20;
+                this.x = Utils.clamp(this.x, minX, maxX);
+            } else {
+                this.x = Utils.clamp(this.x, room.worldX + 20, room.worldX + room.width - this.w - 20);
+            }
             this.y = Utils.clamp(this.y, room.worldY + 20, room.worldY + room.height - this.h - 20);
         }
     },
